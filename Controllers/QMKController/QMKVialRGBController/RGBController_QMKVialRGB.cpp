@@ -9,6 +9,7 @@
 |   SPDX-License-Identifier: GPL-2.0-or-later               |
 \*---------------------------------------------------------*/
 
+#include <unordered_set>
 #include "hsv.h"
 #include "QMKKeycodes.h"
 #include "RGBController_QMKVialRGB.h"
@@ -227,10 +228,23 @@ void RGBController_QMKVialRGB::SetupZones()
     /*-----------------------------------------------------*\
     | Create keyboard LEDs                                  |
     \*-----------------------------------------------------*/
+    std::unordered_set<std::string> used_names;
+
     for(unsigned short led_idx = 0; led_idx < controller->GetLEDCount(); led_idx++)
     {
         led new_led;
-        new_led.name = qmk_keynames[controller->GetKeycode(led_idx)];
+        unsigned short keycode = controller->GetKeycode(led_idx);
+
+        auto it = qmk_keynames.find(keycode);
+        if(it != qmk_keynames.end() && !it->second.empty() && used_names.find(it->second) == used_names.end())
+        {
+            new_led.name = it->second;
+            used_names.insert(new_led.name);
+        }
+        else
+        {
+            new_led.name = "Key: Custom " + std::to_string(led_idx);
+        }
 
         leds.push_back(new_led);
     }
