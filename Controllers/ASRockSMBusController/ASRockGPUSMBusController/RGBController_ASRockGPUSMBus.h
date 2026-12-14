@@ -21,7 +21,6 @@ public:
     ~RGBController_ASRockGPUSMBus();
 
     void        SetupZones();
-    void        ResizeZone(int zone, int new_size);
 
     void        DeviceUpdateLEDs();
     void        DeviceUpdateZoneLEDs(int zone);
@@ -34,5 +33,9 @@ public:
 private:
     ASRockGPUSMBusController* controller;
 
+    std::vector<RGBColor>   sent_colors;
+    std::vector<bool>       sent_colors_valid;
+
     mode*       GetZoneMode(int zone);
+    bool        AllZonesDirectSameColor();
 };
