@@ -28,6 +28,7 @@ QMKVialRGBController::QMKVialRGBController(hid_device *dev_handle, const char *p
     dev         = dev_handle;
     location    = path;
     supported   = false;
+    use_raw_rgb = false;
 
     /*-----------------------------------------------------*\
     | Read product string                                   |
@@ -43,6 +44,11 @@ QMKVialRGBController::QMKVialRGBController(hid_device *dev_handle, const char *p
     else
     {
         name = StringUtils::wstring_to_string(product_string);
+    }
+
+    if(name == "Corne v4")
+    {
+        use_raw_rgb = true;
     }
 
     /*-----------------------------------------------------*\
@@ -380,9 +386,9 @@ void QMKVialRGBController::CmdSendLEDs
         number_leds = 9;
     }
 
-     for( unsigned char led_index = 0; led_index < number_leds; led_index++)
+    for( unsigned char led_index = 0; led_index < number_leds; led_index++)
     {
-        if(vialrgb_protocol_version == 0x8001)
+        if(use_raw_rgb)
         {
             data[ 3 + (led_index * 3)] = RGBGetRValue(color_data[led_index]);
             data[ 4 + (led_index * 3)] = RGBGetGValue(color_data[led_index]);

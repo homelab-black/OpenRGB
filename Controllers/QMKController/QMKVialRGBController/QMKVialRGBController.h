@@ -160,6 +160,7 @@ private:
     unsigned int                            vial_protocol_version;
     unsigned short                          vialrgb_protocol_version;
     unsigned char                           vialrgb_flag;
+    bool                                    use_raw_rgb;
 
     unsigned short CmdGetKeycode
         (
