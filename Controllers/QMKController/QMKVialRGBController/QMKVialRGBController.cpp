@@ -380,21 +380,29 @@ void QMKVialRGBController::CmdSendLEDs
         number_leds = 9;
     }
 
-    for(unsigned char led_index = 0; led_index < number_leds; led_index++)
+     for( unsigned char led_index = 0; led_index < number_leds; led_index++)
     {
-        /*-------------------------------------------------*\
-        | VialRGB sends direct packets in HSV for some      |
-        | inexplicable reason, so do the RGB to HSV         |
-        | conversion before sending                         |
-        \*-------------------------------------------------*/
-        hsv_t hsv_color;
-        rgb2hsv(color_data[led_index], &hsv_color);
+        if(vialrgb_protocol_version == 0x8001)
+        {
+            data[ 3 + (led_index * 3)] = RGBGetRValue(color_data[led_index]);
+            data[ 4 + (led_index * 3)] = RGBGetGValue(color_data[led_index]);
+            data[ 5 + (led_index * 3)] = RGBGetBValue(color_data[led_index]);
+        }
+        else
+        {
+            /*-------------------------------------------------*\
+            | VialRGB sends direct packets in HSV for some      |
+            | inexplicable reason, so do the RGB to HSV         |
+            | conversion before sending                         |
+            \*-------------------------------------------------*/
+            hsv_t hsv_color;
+            rgb2hsv(color_data[led_index], &hsv_color);
 
-        data[3 + (led_index * 3)]   = (unsigned char)((float)hsv_color.hue * (256.0f / 360.0f));
-        data[4 + (led_index * 3)]   = hsv_color.saturation;
-        data[5 + (led_index * 3)]   = hsv_color.value;
+            data[3 + (led_index * 3)]   = (unsigned char)((float)hsv_color.hue * (256.0f / 360.0f));
+            data[4 + (led_index * 3)]   = hsv_color.saturation;
+            data[5 + (led_index * 3)]   = hsv_color.value;
+        }
     }
-
     SendCheckCommand(CMD_LIGHTING_SET_VALUE, VIALRGB_DIRECT_FASTSET, data, sizeof(data), NULL, 0);
 }
 
