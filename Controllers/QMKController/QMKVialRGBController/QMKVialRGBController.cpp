@@ -20,7 +20,7 @@
 |   https://github.com/raspberrypi/rpi-keyboard-config      |
 \*---------------------------------------------------------*/
 
-QMKVialRGBController::QMKVialRGBController(hid_device *dev_handle, const char *path)
+QMKVialRGBController::QMKVialRGBController(hid_device *dev_handle, const char *path, unsigned short vid, unsigned short pid)
 {
     /*-----------------------------------------------------*\
     | Initialize controller fields                          |
@@ -28,7 +28,6 @@ QMKVialRGBController::QMKVialRGBController(hid_device *dev_handle, const char *p
     dev         = dev_handle;
     location    = path;
     supported   = false;
-    use_raw_rgb = false;
 
     /*-----------------------------------------------------*\
     | Read product string                                   |
@@ -45,12 +44,20 @@ QMKVialRGBController::QMKVialRGBController(hid_device *dev_handle, const char *p
     {
         name = StringUtils::wstring_to_string(product_string);
     }
-
-    if(name == "Corne v4")
+    /*-----------------------------------------------------*\
+    | Enable direct raw RGB transmission for supported      |
+    | custom firmware devices (skip HSV conversion)         |
+    \*-----------------------------------------------------*/
+    switch(((uint32_t)vid << 16) | pid)
     {
-        use_raw_rgb = true;
-    }
+        case 0x46530004:    /* Corne v4 (VID: 0x4653, PID: 0x0004) */
+            use_raw_rgb = true;
+            break;
 
+        default:
+            use_raw_rgb = false;
+            break;
+    }
     /*-----------------------------------------------------*\
     | Read vendor string                                    |
     \*-----------------------------------------------------*/
@@ -390,6 +397,10 @@ void QMKVialRGBController::CmdSendLEDs
     {
         if(use_raw_rgb)
         {
+            /*-------------------------------------------------*\
+            | Send raw RGB values directly without HSV          |
+            | conversion for supported custom firmware          |
+            \*-------------------------------------------------*/
             data[ 3 + (led_index * 3)] = RGBGetRValue(color_data[led_index]);
             data[ 4 + (led_index * 3)] = RGBGetGValue(color_data[led_index]);
             data[ 5 + (led_index * 3)] = RGBGetBValue(color_data[led_index]);

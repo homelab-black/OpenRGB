@@ -102,7 +102,7 @@ enum
 class QMKVialRGBController
 {
 public:
-    QMKVialRGBController(hid_device *dev_handle, const char *path);
+    QMKVialRGBController(hid_device *dev_handle, const char *path, unsigned short vid, unsigned short pid);
     ~QMKVialRGBController();
 
     std::string             GetLocation();
