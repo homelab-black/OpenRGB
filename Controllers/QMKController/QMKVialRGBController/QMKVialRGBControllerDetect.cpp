@@ -41,7 +41,7 @@ DetectedControllers DetectQMKVialRGBControllers(hid_device_info *info, const std
 
     if(dev)
     {
-        QMKVialRGBController* controller = new QMKVialRGBController(dev, info->path);
+        QMKVialRGBController* controller = new QMKVialRGBController(dev, info->path, info->vendor_id, info->product_id);
 
         if(controller->GetSupported())
         {
