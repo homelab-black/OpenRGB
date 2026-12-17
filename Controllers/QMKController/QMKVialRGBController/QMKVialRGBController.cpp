@@ -28,6 +28,7 @@ QMKVialRGBController::QMKVialRGBController(hid_device *dev_handle, const char *p
     dev         = dev_handle;
     location    = path;
     supported   = false;
+    use_raw_rgb = false;
 
     /*-----------------------------------------------------*\
     | Read product string                                   |
@@ -55,7 +56,6 @@ QMKVialRGBController::QMKVialRGBController(hid_device *dev_handle, const char *p
             break;
 
         default:
-            use_raw_rgb = false;
             break;
     }
     /*-----------------------------------------------------*\
