@@ -420,7 +420,7 @@ void QMKVialRGBController::CmdSendLEDs
             data[5 + (led_index * 3)]   = hsv_color.value;
         }
     }
-    SendCheckCommand(CMD_LIGHTING_SET_VALUE, VIALRGB_DIRECT_FASTSET, data, sizeof(data), NULL, 0);
+    SendOnlyCommand(CMD_LIGHTING_SET_VALUE, VIALRGB_DIRECT_FASTSET, data, sizeof(data));
 }
 
 void QMKVialRGBController::CmdSetMode
@@ -498,4 +498,25 @@ int QMKVialRGBController::SendCheckCommand
     memcpy(data_out, &usb_buf[2], data_out_size);
 
     return(bytes_received);
+}
+
+int QMKVialRGBController::SendOnlyCommand
+    (
+    unsigned char       cmd,
+    unsigned char       subcmd,
+    unsigned char*      data_in,
+    unsigned char       data_in_size
+    )
+{
+    unsigned char usb_buf[MSG_LEN + 1];
+
+    memset(usb_buf, 0, sizeof(usb_buf));
+
+    usb_buf[0]  = 0x00;
+    usb_buf[1]  = cmd;
+    usb_buf[2]  = subcmd;
+
+    memcpy(&usb_buf[3], data_in, data_in_size);
+
+    return(hid_write(dev, usb_buf, sizeof(usb_buf)));
 }

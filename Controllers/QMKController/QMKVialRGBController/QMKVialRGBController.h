@@ -243,4 +243,12 @@ private:
         unsigned char*      data_out,
         unsigned char       data_out_size
         );
+
+    void SendOnlyCommand
+        (
+        unsigned char   cmd,
+        unsigned char   subcmd,
+        unsigned char*  data_in,
+        unsigned char   data_in_size
+        );
 };
