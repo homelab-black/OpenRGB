@@ -517,4 +517,6 @@ void QMKVialRGBController::SendOnlyCommand
     usb_buf[2]  = subcmd;
 
     memcpy(&usb_buf[3], data_in, data_in_size);
+
+    hid_write(dev, usb_buf, sizeof(usb_buf));
 }
